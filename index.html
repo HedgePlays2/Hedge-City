@@ -19,11 +19,11 @@
 import * as THREE from 'three';
 const root=document.querySelector('#game'),scene=new THREE.Scene();scene.background=new THREE.Color(0x91b5bd);scene.fog=new THREE.Fog(0x91b5bd,75,260);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;root.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xdcecff,0x4b5948,2.0));const sun=new THREE.DirectionalLight(0xffedcf,2.5);sun.position.set(-50,90,30);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-110;sun.shadow.camera.right=110;sun.shadow.camera.top=110;sun.shadow.camera.bottom=-110;scene.add(sun);
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.15));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdcecff,0x4b5948,2.0));const sun=new THREE.DirectionalLight(0xffedcf,2.5);sun.position.set(-50,90,30);sun.castShadow=false;scene.add(sun);
 const mat=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 const groundMat=mat(0x59665b),roadMat=mat(0x242b2c),sideMat=mat(0x92968c),white=mat(0xf1ead5),glass= new THREE.MeshStandardMaterial({color:0x263f48,metalness:.35,roughness:.2}),green=mat(0x8be05c),yellow=mat(0xe9b64b);
-function box(w,h,d,material,x,y,z,parent=scene){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function box(w,h,d,material,x,y,z,parent=scene){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=false;o.receiveShadow=false;parent.add(o);return o}
 box(500,.5,500,groundMat,0,-.4,0);
 const city=new THREE.Group();scene.add(city);
 function road(x,z,w,d){box(w,.12,d,roadMat,x,.02,z);if(w>d){for(let i=-Math.floor(w/12);i<Math.floor(w/12);i++)box(3,.015,.18,yellow,x+i*12,.09,z);for(let side of [-1,1]){box(w,.22,2.2,sideMat,x,.12,z+side*7.1);box(w,.16,.22,white,x,.22,z+side*8.25)}}else{for(let i=-Math.floor(d/12);i<Math.floor(d/12);i++)box(.18,.015,3,white,x,.09,z+i*12);for(let side of [-1,1]){box(2.2,.22,d,sideMat,x+side*7.1,.12,z);box(.22,.16,d,white,x+side*8.25,.22,z)}}}
@@ -86,7 +86,7 @@ for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){
 const water=new THREE.Mesh(new THREE.PlaneGeometry(500,100),mat(0x3c8290,.28,.15));water.rotation.x=-Math.PI/2;water.position.set(0,-.05,-215);scene.add(water);
 for(let i=0;i<22;i++){let h=18+Math.random()*65;box(12+Math.random()*8,h,12,buildingMats[i%buildingMats.length],-190+i*18,h/2,-145,scene)}
 // Parks, trees and street lights.
-for(let i=0;i<55;i++){let x=(Math.random()-.5)*330,z=(Math.random()-.5)*330;if(Math.abs(x%42)<8||Math.abs(z%42)<8)continue;box(.7,3,.7,mat(0x584632),x,1.5,z);let crown=new THREE.Mesh(new THREE.IcosahedronGeometry(2.1+Math.random()*1.2,1),mat(0x39704b));crown.position.set(x,4.2,z);crown.castShadow=true;scene.add(crown)}
+for(let i=0;i<55;i++){let x=(Math.random()-.5)*330,z=(Math.random()-.5)*330;if(Math.abs(x%42)<8||Math.abs(z%42)<8)continue;box(.7,3,.7,mat(0x584632),x,1.5,z);let crown=new THREE.Mesh(new THREE.IcosahedronGeometry(2.1+Math.random()*1.2,1),mat(0x39704b));crown.position.set(x,4.2,z);crown.castShadow=false;scene.add(crown)}
 for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){let x=i*42+8,z=j*42+8;box(.25,6,.25,mat(0x303b3c),x,3,z);box(2,.18,.2,yellow,x+1,5.8,z)}
 // Protagonists
 const people=[
@@ -143,7 +143,7 @@ function makePerson(p){
  g.position.copy(p.position);scene.add(g);return g
 }
 const actors=people.map(makePerson);let active=0,vehicle=null,inCar=false;
-function makeCar(x,z,color,angle=0){let g=new THREE.Group();box(2.2,.65,4,mat(color,.45,.25),0,.8,0,g);box(1.75,.72,1.8,glass,0,1.45,-.25,g);box(2.05,.18,1.05,mat(color),0,1.25,1.4,g);for(let sx of [-1,1])for(let sz of [-1,1]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,16),mat(0x15191b));w.rotation.z=Math.PI/2;w.position.set(sx*1.1,.42,sz*1.25);w.castShadow=true;g.add(w)}g.position.set(x,0,z);g.rotation.y=angle;scene.add(g);return g}
+function makeCar(x,z,color,angle=0){let g=new THREE.Group();box(2.2,.65,4,mat(color,.45,.25),0,.8,0,g);box(1.75,.72,1.8,glass,0,1.45,-.25,g);box(2.05,.18,1.05,mat(color),0,1.25,1.4,g);for(let sx of [-1,1])for(let sz of [-1,1]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,16),mat(0x15191b));w.rotation.z=Math.PI/2;w.position.set(sx*1.1,.42,sz*1.25);w.castShadow=false;g.add(w)}g.position.set(x,0,z);g.rotation.y=angle;scene.add(g);return g}
 const cars=[makeCar(7,13,0x247cbd,.3),makeCar(-14,-12,0xc65b42,-.6),makeCar(28,40,0xd8b94e,1.4),makeCar(-40,22,0x333b43,.1)];
 const marker=new THREE.Group();let ring=new THREE.Mesh(new THREE.TorusGeometry(2.5,.18,8,36),green);ring.rotation.x=Math.PI/2;ring.position.y=.15;marker.add(ring);let beam=new THREE.Mesh(new THREE.CylinderGeometry(.12,.65,5,16,1,true),new THREE.MeshBasicMaterial({color:0x8be05c,transparent:true,opacity:.22,side:THREE.DoubleSide}));beam.position.y=2.6;marker.add(beam);marker.position.set(18,0,-18);scene.add(marker);
 let keys={},paused=true,started=false,cash=2500,wanted=0,mission=0,sound=true;
