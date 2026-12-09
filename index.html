@@ -90,11 +90,30 @@ for(let i=0;i<55;i++){let x=(Math.random()-.5)*330,z=(Math.random()-.5)*330;if(M
 for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){let x=i*42+8,z=j*42+8;box(.25,6,.25,mat(0x303b3c),x,3,z);box(2,.18,.2,yellow,x+1,5.8,z)}
 // Protagonists
 const people=[
-{name:'HEDGE',color:0x39bd58,accent:0x172a1d,position:new THREE.Vector3(0,0,12)},
+{name:'HEDGE',color:0x202326,accent:0x111315,shirt:0x39bd58,position:new THREE.Vector3(0,0,12)},
 {name:'JASON',color:0xc5a17d,accent:0x34434a,position:new THREE.Vector3(3,0,12)},
 {name:'LUCIA',color:0xb76a48,accent:0x282d38,position:new THREE.Vector3(-3,0,12)}
 ];
-function makePerson(p){let g=new THREE.Group();let body=box(1,1.45,.55,mat(p.color),0,1.25,0,g);box(.58,.58,.58,mat(0xd2a37d),0,2.28,0,g);box(.2,.2,.1,mat(0x171b1a),-.14,2.32,.3,g);box(.2,.2,.1,mat(0x171b1a),.14,2.32,.3,g);box(.28,.75,.3,mat(p.accent),-.28,.42,0,g);box(.28,.75,.3,mat(p.accent),.28,.42,0,g);g.position.copy(p.position);scene.add(g);return g}
+function makePerson(p){
+ let g=new THREE.Group();
+ const hoodie=mat(p.color),pants=mat(p.accent),skin=mat(0xd2a37d),shirt=mat(p.shirt??p.color);
+ // Legs and shoes
+ box(.29,.78,.34,pants,-.28,.42,0,g);box(.29,.78,.34,pants,.28,.42,0,g);
+ box(.32,.18,.48,mat(0x17191b),-.28,.08,.08,g);box(.32,.18,.48,mat(0x17191b),.28,.08,.08,g);
+ // Hoodie torso, sleeves, and a visible green shirt panel for Hedge
+ box(1,1.15,.58,hoodie,0,1.34,0,g);
+ if(p.shirt)box(.48,.78,.035,shirt,0,1.34,.305,g);
+ box(.28,.92,.34,hoodie,-.67,1.38,0,g);box(.28,.92,.34,hoodie,.67,1.38,0,g);
+ box(.3,.2,.34,skin,-.67,.88,0,g);box(.3,.2,.34,skin,.67,.88,0,g);
+ // Head, hood and face
+ box(.58,.58,.58,skin,0,2.25,0,g);
+ if(p.name==='HEDGE'){
+  box(.72,.72,.25,hoodie,0,2.28,-.29,g);
+  box(.68,.16,.12,hoodie,0,2.59,-.04,g);
+ }
+ box(.12,.12,.08,mat(0x171b1a),-.14,2.3,.3,g);box(.12,.12,.08,mat(0x171b1a),.14,2.3,.3,g);
+ g.position.copy(p.position);scene.add(g);return g
+}
 const actors=people.map(makePerson);let active=0,vehicle=null,inCar=false;
 function makeCar(x,z,color,angle=0){let g=new THREE.Group();box(2.2,.65,4,mat(color,.45,.25),0,.8,0,g);box(1.75,.72,1.8,glass,0,1.45,-.25,g);box(2.05,.18,1.05,mat(color),0,1.25,1.4,g);for(let sx of [-1,1])for(let sz of [-1,1]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,16),mat(0x15191b));w.rotation.z=Math.PI/2;w.position.set(sx*1.1,.42,sz*1.25);w.castShadow=true;g.add(w)}g.position.set(x,0,z);g.rotation.y=angle;scene.add(g);return g}
 const cars=[makeCar(7,13,0x247cbd,.3),makeCar(-14,-12,0xc65b42,-.6),makeCar(28,40,0xd8b94e,1.4),makeCar(-40,22,0x333b43,.1)];
